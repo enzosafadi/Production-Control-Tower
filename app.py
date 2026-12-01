@@ -17,7 +17,7 @@ st.markdown("""<style>
 .stApp { background: linear-gradient(135deg,#c8cbce 0%,#e8e9ea 48%,#aeb3b8 100%); color:#292d32; }
 [data-testid="stHeader"] { background:rgba(218,221,224,.94); }
 [data-testid="stMainBlockContainer"] { position:relative; max-width:1600px; margin:64px auto 32px; padding:2.5rem 2rem; background:linear-gradient(145deg,#f8f8f9,#e1e4e7); border:1px solid #a6acb2; border-radius:12px; box-shadow:0 14px 40px #252a3024,inset 0 1px 0 #fff; }
-[data-testid="stMainBlockContainer"]::before,[data-testid="stMainBlockContainer"]::after { content:""; position:absolute; width:74px; height:74px; pointer-events:none; z-index:2; background:linear-gradient(135deg,#fafbfc 0%,#899199 28%,#e8ebed 47%,#707982 75%,#dce0e3 100%); clip-path:polygon(0 0,100% 0,100% 8%,8% 8%,8% 100%,0 100%); }
+[data-testid="stMainBlockContainer"]::before,[data-testid="stMainBlockContainer"]::after { content:""; position:absolute; width:74px; height:74px; pointer-events:none; z-index:2; background:linear-gradient(135deg,#f2d994 0%,#b88926 30%,#e8cd83 50%,#99701e 75%,#d9b85f 100%); clip-path:polygon(0 0,100% 0,100% 8%,8% 8%,8% 100%,0 100%); }
 [data-testid="stMainBlockContainer"]::before { top:9px; left:9px; }
 [data-testid="stMainBlockContainer"]::after { top:9px; right:9px; transform:rotate(90deg); }
 [data-testid="stMainBlockContainer"] h1 { background:linear-gradient(120deg,#292d32,#555c63); color:#f9fafb; padding:22px 26px; border:1px solid #858c94; border-radius:7px; box-shadow:inset 0 1px 0 #ffffff42; font-size:clamp(1.6rem,3vw,2.4rem); }
@@ -35,6 +35,7 @@ st.markdown("""<style>
 .stButton button:hover,.stDownloadButton button:hover { color:white; border-color:#353b42; background:#454e58; }
 @media(max-width:700px) { [data-testid="stMainBlockContainer"] { margin:12px 0; padding:1.5rem 1rem; } [data-testid="stMainBlockContainer"]::before,[data-testid="stMainBlockContainer"]::after { width:44px; height:44px; } }
 
+.stApp::before { content:""; position:fixed; inset:10px; z-index:1000; pointer-events:none; background:linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994); background-size:72px 5px,5px 72px,72px 5px,5px 72px,72px 5px,5px 72px,72px 5px,5px 72px; background-position:top left,top left,top right,top right,bottom left,bottom left,bottom right,bottom right; background-repeat:no-repeat; filter:drop-shadow(0 1px 1px #00000040); } @media(max-width:700px){.stApp::before{inset:6px;background-size:36px 3px,3px 36px,36px 3px,3px 36px,36px 3px,3px 36px,36px 3px,3px 36px;}}
 </style>""", unsafe_allow_html=True)
 
 initialize_database()
