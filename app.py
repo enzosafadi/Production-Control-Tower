@@ -12,6 +12,31 @@ st.set_page_config(
     layout="wide"
 )
 
+st.markdown("""<style>
+:root { color-scheme: light; }
+.stApp { background: linear-gradient(135deg,#c8cbce 0%,#e8e9ea 48%,#aeb3b8 100%); color:#292d32; }
+[data-testid="stHeader"] { background:rgba(218,221,224,.94); }
+[data-testid="stMainBlockContainer"] { position:relative; max-width:1600px; margin:32px auto; padding:2.5rem 2rem; background:linear-gradient(145deg,#f8f8f9,#e1e4e7); border:1px solid #a6acb2; border-radius:12px; box-shadow:0 14px 40px #252a3024,inset 0 1px 0 #fff; }
+[data-testid="stMainBlockContainer"]::before,[data-testid="stMainBlockContainer"]::after { content:""; position:absolute; width:74px; height:74px; pointer-events:none; z-index:2; background:linear-gradient(135deg,#fafbfc 0%,#899199 28%,#e8ebed 47%,#707982 75%,#dce0e3 100%); clip-path:polygon(0 0,100% 0,100% 8%,8% 8%,8% 100%,0 100%); }
+[data-testid="stMainBlockContainer"]::before { top:9px; left:9px; }
+[data-testid="stMainBlockContainer"]::after { bottom:9px; right:9px; transform:rotate(180deg); }
+[data-testid="stMainBlockContainer"] h1 { background:linear-gradient(120deg,#292d32,#555c63); color:#f9fafb; padding:22px 26px; border:1px solid #858c94; border-radius:7px; box-shadow:inset 0 1px 0 #ffffff42; font-size:clamp(1.6rem,3vw,2.4rem); }
+[data-testid="stMainBlockContainer"] h2,[data-testid="stMainBlockContainer"] h3 { color:#30363c; border-bottom:1px solid #b6bcc2; padding-bottom:10px; }
+[data-testid="stMainBlockContainer"] p,[data-testid="stMainBlockContainer"] label { color:#343a40; }
+[data-testid="stMetric"] { padding:15px 18px; background:linear-gradient(145deg,#fff,#dce0e4); border:1px solid #aab1b8; border-radius:7px; box-shadow:inset 0 1px 0 white,0 3px 8px #292e3312; }
+[data-testid="stMetricValue"] { color:#292e34; font-size:clamp(1.25rem,2vw,2rem); }
+[data-testid="stMetricLabel"] { color:#535d66; }
+[data-testid="stSidebar"] { background:linear-gradient(160deg,#30343a,#515861); border-right:1px solid #8b949d; }
+[data-testid="stSidebar"] p,[data-testid="stSidebar"] label,[data-testid="stSidebar"] h2 { color:#f0f2f4; }
+[data-testid="stSidebar"] [data-baseweb="tag"] { background:#606a74; color:#fff; }
+[data-testid="stPlotlyChart"] { background:#f1f3f4; border:1px solid #b4bbc2; border-radius:7px; padding:8px; }
+[data-testid="stDataFrame"] { border:1px solid #b4bbc2; border-radius:7px; }
+.stButton button,.stDownloadButton button { background:linear-gradient(135deg,#3d434a,#606974); color:white; border:1px solid #8c959e; }
+.stButton button:hover,.stDownloadButton button:hover { color:white; border-color:#353b42; background:#454e58; }
+@media(max-width:700px) { [data-testid="stMainBlockContainer"] { margin:12px 0; padding:1.5rem 1rem; } [data-testid="stMainBlockContainer"]::before,[data-testid="stMainBlockContainer"]::after { width:44px; height:44px; } }
+
+</style>""", unsafe_allow_html=True)
+
 initialize_database()
 
 STATUSES = ["On Track", "At Risk", "Delayed", "Completed"]
@@ -113,6 +138,9 @@ simulated["New Utilization (%)"] = (simulated["Assigned Hours"] / simulated["Ava
 st.dataframe(simulated[["Employee", "Original Hours", "Assigned Hours", "New Utilization (%)"]], width="stretch", hide_index=True)
 fig_simulation = px.bar(simulated, x="Employee", y=["Original Hours", "Assigned Hours"], barmode="group",
     title="Workload Before vs. After Rebalancing", labels={"value": "Assigned Hours", "variable": "Scenario"})
+fig_simulation.update_layout(template="plotly_white", paper_bgcolor="#f1f3f4", plot_bgcolor="#f1f3f4", font_color="#30363c")
+fig_simulation.update_traces(marker_color="#697580", selector={"name":"Original Hours"})
+fig_simulation.update_traces(marker_color="#b3bbc3", selector={"name":"Assigned Hours"})
 st.plotly_chart(fig_simulation, width="stretch")
 
 st.divider()
