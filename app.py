@@ -36,6 +36,7 @@ st.markdown("""<style>
 @media(max-width:700px) { [data-testid="stMainBlockContainer"] { margin:12px 0; padding:1.5rem 1rem; } [data-testid="stMainBlockContainer"]::before,[data-testid="stMainBlockContainer"]::after { width:44px; height:44px; } }
 
 .stApp::before { content:""; position:fixed; inset:10px; z-index:2147483646; pointer-events:none; background:linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994),linear-gradient(135deg,#e8cd83,#b88926 55%,#f2d994); background-size:72px 5px,5px 72px,72px 5px,5px 72px,72px 5px,5px 72px,72px 5px,5px 72px; background-position:top left,top left,top right,top right,bottom left,bottom left,bottom right,bottom right; background-repeat:no-repeat; filter:drop-shadow(0 1px 1px #00000040); } @media(max-width:700px){.stApp::before{inset:6px;background-size:36px 3px,3px 36px,36px 3px,3px 36px,36px 3px,3px 36px,36px 3px,3px 36px;}}
+[data-testid="stMainBlockContainer"]::before,[data-testid="stMainBlockContainer"]::after { content:none; }
 </style>""", unsafe_allow_html=True)
 
 initialize_database()
