@@ -4,181 +4,77 @@
 
 ![Production-Control-Tower roadmap with navy current-position line](docs/project-roadmap.svg)
 
+## Manufacturing planning workspace · v2.0
 
-## Project Delivery & Resource Optimization
+An executable Streamlit demonstration for capacity-constrained manufacturing planning: linked operations, work-center assignment, material readiness, disruption simulation, OEE and persistent scenario review. Built by Enzo. All included operational data are synthetic.
 
-**A portfolio preview of a production management web application built with Python and Streamlit.**
+The model contains 12 actuator batches with machining, assembly and inspection steps, 36 operations and four work centers. The existing project CRUD workspace is retained under **Project register**; it remains separate from the manufacturing model.
 
-The Production Control Tower converts project progress and employee-capacity data into operational KPIs, delivery-risk alerts, and practical workload-rebalancing recommendations. It also includes a persistent project-management workspace backed by SQLite.
+![Actual running control room with synthetic data](assets/control-room-v2.jpg)
 
-**Built by Enzo · Portfolio Demonstration · Synthetic Data Only**  
-**Project Date: 2026 · Version: 1.0**
+![Actual disruption scenario workspace with synthetic data](assets/scenario-laboratory-v2.jpg)
 
----
+## Business case
 
-## Business Problem
-
-Production teams often manage project status and employee workload in separate spreadsheets or disconnected tools. This makes it difficult to identify delivery risks, detect overloaded employees, and rebalance work before deadlines are affected.
-
-This application provides one management view for answering four operational questions:
-
-- Which projects are completed, on track, at risk, or delayed?
-- Which employees are above their available capacity?
-- How much excess workload must be reassigned?
-- How can available capacity be used to rebalance the team?
-
----
-
-## Delivered Capabilities
-
-- Executive KPIs for project completion, team utilization, and excess workload
-- Production-risk alerts for overloaded employees and projects requiring attention
-- Employee-level capacity and utilization analysis
-- Automated workload-rebalancing recommendations
-- Before-and-after workload simulation with an interactive Plotly chart
-- Project creation, editing, and deletion through Streamlit forms
-- Persistent project records stored in a local SQLite database
-- Input validation for project progress and safe parameterized database operations
-
----
-
-## Validated Demonstration Results
-
-The embedded synthetic scenario contains five projects and five employees.
-
-| Management Metric | Demonstration Result |
-|---|---:|
-| Project Completion Rate | 20.0% |
-| Team Utilization | 99.0% |
-| Excess Workload | 23 hours |
-| Overloaded Employees | 3 |
-| Projects At Risk or Delayed | 2 |
-| Workload Reassigned by the Simulation | 23 hours |
-
-The rebalancing simulation transfers all identified excess hours into available team capacity, leaving every employee at or below the 40-hour planning threshold.
-
----
-
-## Application Workflow
+A planner needs to know which deliveries will slip when capacity, material availability or maintenance windows change. Rather than displaying disconnected alerts, this workspace recomputes a feasible resource schedule, exposes delivery exceptions, compares alternatives and stores the reviewed input snapshot.
 
 ```mermaid
-flowchart TD
-    A[Sample Project and Resource Data] --> B[Risk and KPI Analysis]
-    B --> C[Workload Rebalancing Engine]
-    C --> D[Before-and-After Simulation]
-    B --> E[Production Dashboard]
-    F[Project Management Form] --> G[SQLite Database]
-    G --> H[Create, Read, Update, and Delete]
+flowchart LR
+    A[Orders and resources] --> B[Validate constraints]
+    B --> C[Schedule and simulate]
+    C --> D[Compare impact]
+    D --> E[Human review]
 ```
 
----
+## Implemented workspaces
 
-## Core Planning Logic
-
-| Measure | Calculation |
+| Workspace | Working behavior |
 |---|---|
-| Employee Utilization | Assigned Hours ÷ Available Hours × 100 |
-| Excess Workload | Maximum of 0 or Assigned Hours − Available Hours |
-| Project Completion Rate | Completed Projects ÷ Total Projects × 100 |
-| Rebalancing Recommendation | Transfer excess hours to employees with remaining capacity |
+| Control room | Schedule timeline, final-delivery exceptions, capacity-load ratios and deterministic decision brief |
+| Schedule & work orders | Editable session input snapshot, dependency/skill validation, computed operation schedule and CSV export |
+| Scenario laboratory | Machine outage windows, three dispatch rules, processing-demand multiplier, baseline deltas and persistent scenario submission |
+| Equipment & OEE | Validated availability, performance, quality and overall equipment effectiveness from editable shift observations |
+| Review & audit | SQLite scenario snapshots, pending-to-accepted/rejected transition, recorded rationale, event history and JSON export |
+| Project register | Original project creation, editing, deletion and workforce demonstration |
 
-The current rebalancing engine prioritizes capacity availability. It is designed as a transparent portfolio demonstration rather than a complete workforce-optimization model.
+## Scheduling method
 
----
+The scheduler uses a deterministic greedy dispatch heuristic, **not an optimal solver**. It selects eligible operations using due date, priority or shortest processing time, then assigns the compatible work center with the earliest feasible finish. Operations are nonpreemptive; predecessors and material release times constrain the earliest start. A machine outage occupies a blocked interval. Dedicated crews are assumed for each work center; there is no shared-labor allocation.
 
-## Quick Start
+Duration = setup hours + base run hours × scenario demand multiplier ÷ work-center speed. Processing cost = scheduled duration × center hourly rate. This estimate excludes material, freight, outage and penalty costs. Scenario demand scales processing time only, not setup time or commercial values.
 
-### 1. Clone the Repository
+Final-batch delivery KPIs use inspection operations, falling back to all operations if no inspections exist. A 40-hour horizon flags overflow; operations may finish beyond it. Constraint load = total queued processing hours / net available hours in the horizon. This is a capacity-pressure measure, not observed utilization.
 
-```powershell
-git clone https://github.com/enzosafadi/production-control-tower.git
-cd production-control-tower
-```
+The plotted dates are illustrative labels on a continuous elapsed-hour timeline. Shifts, weekends and labor calendars are not modeled. Commercial values are synthetic input context, not realized revenue.
 
-### 2. Create a Virtual Environment
+## Run on Windows
 
 ```powershell
 py -m venv .venv
-```
-
-### 3. Install the Dependencies
-
-```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-### 4. Run the Application
-
-```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Streamlit will display the local application address in the terminal.
+Run checks with `python -m pytest -q tests` and `python tools/verify_repository.py --visibility public`.
 
----
+## Storage and governance
 
-## Technology Stack
+- Work-order/resource edits last in the current session. Export the computed schedule as CSV.
+- Saved scenarios contain the complete input snapshot, scenario parameters and output schedule in local `production_reviews.db`.
+- Review statuses are pending, accepted for planning, or rejected. Each transition adds an application event.
+- Names are user-entered and **not authenticated**. Local acceptance does not authorize production execution.
+- SQLite files are local, single-user demonstration storage. Event history is append-only through the application, not tamper-proof.
+- No ERP writeback, live sensor feed, notification delivery or external purchasing/dispatch is connected.
+- The decision brief is deterministic. No generative AI or predictive failure model is connected.
 
-| Component | Purpose |
-|---|---|
-| Python | Application and analytical logic |
-| Streamlit | Interactive web-application interface |
-| Pandas | Data preparation and KPI calculations |
-| Plotly | Interactive workload visualization |
-| SQLite | Persistent local project storage |
+## Design references
 
----
+IBM's public [Decision Optimization](https://www.ibm.com/products/decision-optimization) and [Maximo](https://www.ibm.com/products/maximo) descriptions inspired connected scheduling, scenario comparison and maintenance-impact workflows. This is an independent implementation; it does not use IBM software, branding or proprietary code and does not claim functional equivalence.
 
-## Project Structure
+## Future integration boundaries
 
-```text
-production-control-tower/
-├── app.py
-├── database.py
-├── requirements.txt
-└── README.md
-```
+Authenticated roles and separation of duties; ERP/MES adapters; shift and shared-labor calendars; material/BOM availability; sequence-dependent setup; uncertainty modeling; production-grade storage and security. These capabilities are not implemented by this release.
 
-- `app.py` contains the dashboard, risk logic, rebalancing simulation, and project-management interface.
-- `database.py` manages the SQLite project table and its create, read, update, and delete operations.
-- `requirements.txt` defines the required Python packages.
+## Validation
 
----
-
-## Controls & Limitations
-
-- All dashboard and workforce data are synthetic and embedded for demonstration.
-- SQLite is configured for local, single-user portfolio use.
-- The application does not currently include authentication or role-based access.
-- Rebalancing considers available hours, but not employee skills, project dependencies, budgets, or due dates.
-- Recommendations should be validated by an operations manager before use in a production environment.
-
----
-
-## Production Roadmap
-
-1. Connect the dashboard to project-management, ERP, or workforce-planning systems.
-2. Add project deadlines, milestones, dependencies, budgets, and schedule variance.
-3. Match workload by employee skills, roles, availability, and project priority.
-4. Introduce authentication, role-based permissions, and a multi-user database.
-5. Add historical trends, automated alerts, exports, and an operational audit trail.
-
----
-
-## Portfolio Context
-
-This repository demonstrates how production-management data can be transformed into a clear, decision-oriented web application. It is a preview of a broader Production Control Tower concept and is intended for portfolio evaluation rather than live operational deployment.
-
----
-
-Copyright © 2026 Enzo. Released as a portfolio demonstration.
-
-## Who it benefits
-
-Production managers, project coordinators and resource planners: delivery-risk visibility and capacity-based workload-rebalancing scenarios.
-
-These are intended users and benefits, not evidence of adoption or measured customer outcomes.
-
-## Repository verification
-
-[Current scoped verification results](VERIFICATION.md). Run `python tools/verify_repository.py --visibility public`.
+See [VERIFICATION.md](VERIFICATION.md). Public showcase code and screenshots do not certify private implementation or production readiness. No measured customer outcomes are claimed.
